@@ -1,0 +1,243 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;600&family=Syncopate:wght@700&display=swap');
+
+:root {
+    --primary-gl: #f8faf7;
+    --secondary-gl: #7000ff;
+    --surface-depth: rgba(10, 10, 15, 0.85);
+    --border-gl: rgba(0, 255, 204, 0.2);
+    --bg-void: #020204;
+    
+    
+    --spring: cubic-bezier(0.68, -0.6, 0.32, 1.6);
+    --fluid: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-void);
+   
+    background-image: 
+        linear-gradient(var(--border-gl) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border-gl) 1px, transparent 1px);
+    background-size: 50px 50px;
+    background-position: center center;
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    perspective: 1200px;
+    overflow: hidden;
+}
+
+main {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    animation: cameraDrift 10s ease-in-out infinite alternate;
+}
+
+
+
+nav {
+    padding: 1.5rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    
+    
+    background: transparent; 
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0, 255, 204, 0.15);
+    
+ 
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+nav h1 {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    background: linear-gradient(to right, var(--primary-gl), var(--secondary-gl));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+nav button {
+    background: transparent;
+    color: var(--primary-gl);
+    border: 2px solid var(--primary-gl);
+    padding: 0.8rem 2rem;
+    font-weight: 700;
+    cursor: pointer;
+    clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
+    transition: var(--fluid);
+}
+
+nav button:hover {
+    background: var(--primary-gl);
+    color: #000;
+    box-shadow: 0 0 30px var(--primary-gl);
+    transform: scale(1.1);
+}
+
+
+
+section {
+    padding: 4rem;
+    display: flex;
+    gap: 3rem;
+    transform: rotateX(5deg);
+}
+
+.task-column {
+    flex: 1;
+    background: var(--surface-depth);
+    border: 1px solid var(--border-gl);
+    border-radius: 4px;
+    padding: 2rem 1.5rem;
+    position: relative;
+    transition: var(--fluid);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+}
+
+.task-column::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 2px; height: 100%;
+    background: linear-gradient(transparent, var(--primary-gl), transparent);
+    animation: scanline 4s linear infinite;
+}
+
+.task-column .heading {
+    font-family: 'Syncopate', sans-serif;
+    font-size: 0.8rem;
+    color: var(--primary-gl);
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+}
+
+
+
+.task {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    cursor: grab;
+    transition: transform 0.5s var(--fluid), box-shadow 0.5s var(--fluid), background 0.3s;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.task:hover {
+    background: rgba(0, 255, 204, 0.05);
+    border-color: var(--primary-gl);
+    transform: translateZ(50px) rotateY(-5deg) scale(1.05);
+    box-shadow: 20px 20px 60px rgba(0,0,0,0.9), 0 0 20px rgba(0, 255, 204, 0.2);
+}
+
+.task button {
+    background: #ff0055;
+    border: none;
+    color: white;
+    padding: 0.5rem 1rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-top: 15px;
+    cursor: pointer;
+    clip-path: polygon(0 0, 100% 0, 100% 70%, 80% 100%, 0 100%);
+    align-self: flex-end;
+}
+
+
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.modal.active {
+    display: flex;
+    pointer-events: all;
+}
+
+.modal .bg {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 2, 4, 0.95);
+    backdrop-filter: blur(30px);
+    z-index: -1;
+}
+
+.modal .center {
+    background: #000;
+    border: 2px solid var(--primary-gl);
+    padding: 4rem;
+    width: 500px;
+    box-shadow: 0 0 100px rgba(0, 255, 204, 0.3);
+    animation: warpIn 0.6s var(--spring);
+}
+
+.modal .center input, 
+.modal .center select, 
+.modal .center textarea {
+    width: 100%;
+    background: #111;
+    border: 1px solid #333;
+    color: var(--primary-gl);
+    padding: 1.2rem;
+    margin-bottom: 1.5rem;
+    font-family: inherit;
+    outline: none;
+}
+
+.modal .center button {
+    width: 100%;
+    padding: 1.5rem;
+    background: var(--primary-gl);
+    border: none;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: pointer;
+}
+
+
+
+@keyframes cameraDrift {
+    from { transform: translateY(-5px) rotateX(4deg); }
+    to { transform: translateY(5px) rotateX(6deg); }
+}
+
+@keyframes scanline {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100%); }
+}
+
+@keyframes warpIn {
+    0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.task-column.hover-over {
+    border-color: var(--secondary-gl);
+    background: rgba(112, 0, 255, 0.1);
+    box-shadow: 0 0 50px var(--secondary-gl);
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--primary-gl); box-shadow: 0 0 10px var(--primary-gl); }
